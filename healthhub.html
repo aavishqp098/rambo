@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VitaFlow — Your Personal Wellness Companion</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sage: #7a9e87;
+    --sage-light: #a8c5b0;
+    --sage-dark: #4e7a5e;
+    --cream: #f7f3ec;
+    --warm: #e8ddd0;
+    --terracotta: #c97c5d;
+    --terracotta-light: #e0a882;
+    --charcoal: #2c2c2c;
+    --mid: #5a5a5a;
+    --light: #9a9a9a;
+    --white: #ffffff;
+    --card-bg: rgba(255,255,255,0.72);
+    --shadow: 0 8px 40px rgba(0,0,0,0.08);
+    --radius: 20px;
+    --transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--charcoal);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% 10%, rgba(122,158,135,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(201,124,93,0.08) 0%, transparent 60%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 48px;
+    background: rgba(247,243,236,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(122,158,135,0.15);
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--sage-dark);
+    letter-spacing: -0.5px;
+  }
+
+  .logo span {
+    color: var(--terracotta);
+    font-style: italic;
+  }
+
+  nav ul {
+    display: flex;
+    gap: 36px;
+    list-style: none;
+  }
+
+  nav ul a {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--mid);
+    text-decoration: none;
+    letter-spacing: 0.3px;
+    transition: var(--transition);
+  }
+
+  nav ul a:hover { color: var(--sage-dark); }
+
+  .nav-cta {
+    background: var(--sage-dark);
+    color: var(--white) !important;
+    padding: 10px 22px;
+    border-radius: 50px;
+    transition: var(--transition) !important;
+  }
+  .nav-cta:hover {
+    background: var(--terracotta) !important;
+    color: var(--white) !important;
+    transform: translateY(-1px);
+  }
+
+  /* MAIN */
+  main {
+    position: relative;
+    z-index: 1;
+    padding-top: 80px;
+  }
+
+  /* HERO */
+  .hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+    padding: 100px 48px 80px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .hero-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(122,158,135,0.12);
+    color: var(--sage-dark);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 50px;
+    margin-bottom: 24px;
+  }
+
+  .hero-label::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--sage);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.3); }
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 5vw, 4rem);
+    line-height: 1.1;
+    letter-spacing: -1px;
+    color: var(--charcoal);
+    margin-bottom: 20px;
+  }
+
+  .hero h1 em {
+    color: var(--terracotta);
+    font-style: italic;
+  }
+
+  .hero p {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--mid);
+    font-weight: 300;
+    margin-bottom: 36px;
+    max-width: 440px;
+  }
+
+  .hero-buttons {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    background: var(--sage-dark);
+    color: var(--white);
+    padding: 14px 32px;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: var(--transition);
+    box-shadow: 0 4px 20px rgba(78,122,94,0.3);
+    cursor: pointer;
+    border: none;
+  }
+
+  .btn-primary:hover {
+    background: var(--terracotta);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(201,124,93,0.35);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--charcoal);
+    padding: 14px 32px;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+    border: 1.5px solid rgba(44,44,44,0.2);
+    transition: var(--transition);
+    cursor: pointer;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--sage);
+    color: var(--sage-dark);
+    transform: translateY(-2px);
+  }
+
+  /* Hero visual */
+  .hero-visual {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .hero-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.8);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow);
+    transition: var(--transition);
+    animation: floatCard 6s ease-in-out infinite;
+  }
+
+  .hero-card:nth-child(2) { animation-delay: 1.5s; margin-top: 24px; }
+  .hero-card:nth-child(3) { animation-delay: 3s; }
+  .hero-card:nth-child(4) { animation-delay: 0.75s; margin-top: -12px; }
+
+  @keyframes floatCard {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .hero-card:hover { transform: translateY(-4px) scale(1.02); }
+
+  .card-icon {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    margin-bottom: 12px;
+  }
+
+  .icon-green { background: rgba(122,158,135,0.2); }
+  .icon-orange { background: rgba(201,124,93,0.2); }
+  .icon-blue { background: rgba(100,150,200,0.2); }
+  .icon-purple { background: rgba(150,100,200,0.2); }
+
+  .card-title {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--light);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 6px;
+  }
+
+  .card-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 1.5rem;
+    font-weight: 500;
+    color: var(--charcoal);
+  }
+
+  .card-sub {
+    font-size: 0.78rem;
+    color: var(--light);
+    margin-top: 4px;
+  }
+
+  .progress-bar {
+    height: 6px;
+    background: var(--warm);
+    border-radius: 10px;
+    margin-top: 10px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, var(--sage), var(--terracotta-light));
+    animation: fillBar 2s ease-out forwards;
+  }
+
+  @keyframes fillBar {
+    from { width: 0; }
+  }
+
+  /* SEARCH BAR */
+  .search-section {
+    max-width: 700px;
+    margin: 0 auto 80px;
+    padding: 0 48px;
+  }
+
+  .search-box {
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    border: 1.5px solid rgba(122,158,135,0.3);
+    border-radius: 60px;
+    padding: 8px 8px 8px 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 4px 30px rgba(0,0,0,0.07);
+    transition: var(--transition);
+  }
+
+  .search-box:focus-within {
+    border-color: var(--sage);
+    box-shadow: 0 8px 40px rgba(122,158,135,0.2);
+  }
+
+  .search-box input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    color: var(--charcoal);
+    outline: none;
+  }
+
+  .search-box input::placeholder { color: var(--light); }
+
+  .search-btn {
+    background: var(--sage-dark);
+    color: var(--white);
+    border: none;
+    border-radius: 50px;
+    padding: 12px 26px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .search-btn:hover {
+    background: var(--terracotta);
+    transform: translateX(2px);
+  }
+
+  /* FEATURES */
+  .section {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 80px 48px;
+  }
+
+  .section-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--terracotta);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 3.5vw, 2.8rem);
+    line-height: 1.2;
+    letter-spacing: -0.5px;
+    margin-bottom: 16px;
+  }
+
+  .section-desc {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--mid);
+    font-weight: 300;
+    max-width: 480px;
+    margin-bottom: 56px;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .feature-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.9);
+    border-radius: var(--radius);
+    padding: 32px;
+    box-shadow: var(--shadow);
+    transition: var(--transition);
+    cursor: pointer;
+  }
+
+  .feature-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+    border-color: rgba(122,158,135,0.4);
+  }
+
+  .feature-card .card-icon {
+    width: 52px; height: 52px;
+    font-size: 1.5rem;
+    border-radius: 16px;
+  }
+
+  .feature-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    margin-bottom: 10px;
+    color: var(--charcoal);
+  }
+
+  .feature-card p {
+    font-size: 0.875rem;
+    line-height: 1.65;
+    color: var(--mid);
+    font-weight: 300;
+  }
+
+  .feature-tag {
+    display: inline-block;
+    margin-top: 16px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--sage-dark);
+    background: rgba(122,158,135,0.12);
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  /* REMEDIES SECTION */
+  .remedies-section {
+    background: linear-gradient(135deg, var(--sage-dark) 0%, #3d6650 100%);
+    color: var(--white);
+    padding: 80px 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .remedies-section::before {
+    content: '';
+    position: absolute;
+    top: -100px; right: -100px;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+
+  .remedies-section::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: -80px;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: rgba(201,124,93,0.15);
+  }
+
+  .remedies-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 48px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .remedies-inner .section-label { color: var(--terracotta-light); }
+  .remedies-inner .section-title { color: var(--white); }
+  .remedies-inner .section-desc { color: rgba(255,255,255,0.65); }
+
+  .remedies-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+
+  .remedy-card {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: var(--radius);
+    padding: 24px;
+    transition: var(--transition);
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+  }
+
+  .remedy-card:hover {
+    background: rgba(255,255,255,0.15);
+    transform: translateY(-4px);
+    border-color: rgba(255,255,255,0.25);
+  }
+
+  .remedy-emoji { font-size: 2rem; margin-bottom: 12px; display: block; }
+
+  .remedy-card h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    margin-bottom: 8px;
+    color: var(--white);
+  }
+
+  .remedy-card p {
+    font-size: 0.8rem;
+    line-height: 1.55;
+    color: rgba(255,255,255,0.6);
+    font-weight: 300;
+  }
+
+  .remedy-card .remedy-uses {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .remedy-tag {
+    font-size: 0.68rem;
+    padding: 3px 9px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.75);
+    letter-spacing: 0.3px;
+  }
+
+  /* TRACKER */
+  .tracker-section {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 80px 48px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .tracker-visual {
+    background: var(--card-bg);
+    border: 1px solid rgba(255,255,255,0.9);
+    border-radius: 28px;
+    padding: 32px;
+    box-shadow: var(--shadow);
+  }
+
+  .tracker-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+
+  .tracker-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+  }
+
+  .tracker-date {
+    font-size: 0.78rem;
+    color: var(--light);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .metric-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+  }
+
+  .metric-row:last-child { border-bottom: none; }
+
+  .metric-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .metric-name {
+    flex: 1;
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--charcoal);
+  }
+
+  .metric-bar-wrap {
+    flex: 2;
+    height: 8px;
+    background: var(--warm);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .metric-bar {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .metric-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--mid);
+    min-width: 36px;
+    text-align: right;
+  }
+
+  /* TESTIMONIALS */
+  .testimonials {
+    background: var(--warm);
+    padding: 80px 0;
+  }
+
+  .testimonials-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 48px;
+  }
+
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .testimonial-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    transition: var(--transition);
+  }
+
+  .testimonial-card:hover { transform: translateY(-4px); }
+
+  .stars { color: var(--terracotta); font-size: 0.9rem; margin-bottom: 14px; }
+
+  .testimonial-text {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--mid);
+    font-style: italic;
+    font-family: 'Playfair Display', serif;
+    margin-bottom: 20px;
+  }
+
+  .testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .author-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    background: linear-gradient(135deg, var(--sage-light), var(--sage-dark));
+    color: white;
+    font-weight: 600;
+  }
+
+  .author-name {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--charcoal);
+  }
+
+  .author-role {
+    font-size: 0.75rem;
+    color: var(--light);
+  }
+
+  /* CTA */
+  .cta-section {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 80px 48px;
+    text-align: center;
+  }
+
+  .cta-box {
+    background: linear-gradient(135deg, var(--charcoal) 0%, #1a2e20 100%);
+    border-radius: 32px;
+    padding: 72px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-box::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 250px; height: 250px;
+    border-radius: 50%;
+    background: rgba(122,158,135,0.15);
+  }
+
+  .cta-box::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 100px;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: rgba(201,124,93,0.12);
+  }
+
+  .cta-box .section-label { color: var(--terracotta-light); }
+
+  .cta-box h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 3.5vw, 2.8rem);
+    color: var(--white);
+    margin-bottom: 16px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .cta-box p {
+    font-size: 1rem;
+    color: rgba(255,255,255,0.6);
+    font-weight: 300;
+    margin-bottom: 36px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .cta-buttons {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+  }
+
+  .btn-white {
+    background: var(--white);
+    color: var(--charcoal);
+    padding: 14px 32px;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: var(--transition);
+    cursor: pointer;
+    border: none;
+  }
+
+  .btn-white:hover {
+    background: var(--cream);
+    transform: translateY(-2px);
+  }
+
+  .btn-outline-white {
+    background: transparent;
+    color: var(--white);
+    padding: 14px 32px;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+    border: 1.5px solid rgba(255,255,255,0.3);
+    transition: var(--transition);
+    cursor: pointer;
+  }
+
+  .btn-outline-white:hover {
+    border-color: rgba(255,255,255,0.7);
+    transform: translateY(-2px);
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--charcoal);
+    color: rgba(255,255,255,0.5);
+    padding: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    color: var(--white);
+  }
+
+  .footer-logo span { color: var(--terracotta-light); font-style: italic; }
+
+  .footer-links {
+    display: flex;
+    gap: 28px;
+    list-style: none;
+  }
+
+  .footer-links a {
+    color: rgba(255,255,255,0.4);
+    text-decoration: none;
+    font-size: 0.8rem;
+    transition: var(--transition);
+  }
+
+  .footer-links a:hover { color: var(--white); }
+
+  .footer-copy { font-size: 0.78rem; }
+
+  /* AI CHAT BUTTON */
+  .chat-fab {
+    position: fixed;
+    bottom: 32px; right: 32px;
+    z-index: 200;
+    background: var(--sage-dark);
+    color: var(--white);
+    width: 58px; height: 58px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    box-shadow: 0 8px 30px rgba(78,122,94,0.4);
+    cursor: pointer;
+    border: none;
+    transition: var(--transition);
+    animation: fabPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.5s both;
+  }
+
+  @keyframes fabPop {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .chat-fab:hover {
+    transform: scale(1.1);
+    background: var(--terracotta);
+    box-shadow: 0 12px 40px rgba(201,124,93,0.45);
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 300;
+    backdrop-filter: blur(4px);
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--cream);
+    border-radius: 28px;
+    width: 90%; max-width: 520px;
+    max-height: 80vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.25);
+    animation: modalSlide 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes modalSlide {
+    from { transform: translateY(30px) scale(0.95); opacity: 0; }
+    to { transform: translateY(0) scale(1); opacity: 1; }
+  }
+
+  .modal-header {
+    padding: 24px 28px;
+    background: var(--sage-dark);
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-header h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+  }
+
+  .modal-close {
+    background: rgba(255,255,255,0.15);
+    border: none;
+    color: var(--white);
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: var(--transition);
+  }
+
+  .modal-close:hover { background: rgba(255,255,255,0.3); }
+
+  .modal-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .chat-bubble {
+    padding: 12px 16px;
+    border-radius: 16px;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    max-width: 85%;
+  }
+
+  .bubble-bot {
+    background: var(--white);
+    border: 1px solid rgba(0,0,0,0.06);
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+  }
+
+  .bubble-user {
+    background: var(--sage-dark);
+    color: var(--white);
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+  }
+
+  .modal-input {
+    padding: 16px 20px;
+    border-top: 1px solid rgba(0,0,0,0.08);
+    display: flex;
+    gap: 10px;
+  }
+
+  .modal-input input {
+    flex: 1;
+    border: 1.5px solid rgba(0,0,0,0.1);
+    border-radius: 50px;
+    padding: 10px 18px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    outline: none;
+    background: var(--white);
+    color: var(--charcoal);
+    transition: var(--transition);
+  }
+
+  .modal-input input:focus { border-color: var(--sage); }
+
+  .modal-send {
+    background: var(--sage-dark);
+    color: var(--white);
+    border: none;
+    border-radius: 50%;
+    width: 42px; height: 42px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: var(--transition);
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .modal-send:hover { background: var(--terracotta); }
+
+  /* ANIMATIONS */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    nav ul { display: none; }
+    .hero { grid-template-columns: 1fr; gap: 40px; padding: 60px 24px; }
+    .hero-visual { display: none; }
+    .features-grid { grid-template-columns: 1fr 1fr; }
+    .remedies-grid { grid-template-columns: 1fr 1fr; }
+    .tracker-section { grid-template-columns: 1fr; gap: 40px; padding: 60px 24px; }
+    .testimonials-grid { grid-template-columns: 1fr; }
+    .section { padding: 60px 24px; }
+    .remedies-inner, .testimonials-inner { padding: 0 24px; }
+    .cta-section { padding: 60px 24px; }
+    footer { flex-direction: column; gap: 24px; text-align: center; padding: 32px 24px; }
+  }
+
+  @media (max-width: 600px) {
+    .features-grid { grid-template-columns: 1fr; }
+    .remedies-grid { grid-template-columns: 1fr; }
+    .search-section { padding: 0 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Vita<span>Flow</span></div>
+  <ul>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#remedies">Remedies</a></li>
+    <li><a href="#tracker">Tracker</a></li>
+    <li><a href="#" class="nav-cta">Get Started</a></li>
+  </ul>
+</nav>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-label">Your Wellness Journey Starts Here</div>
+      <h1>Heal Naturally, <em>Live Fully</em></h1>
+      <p>VitaFlow brings together ancient remedies and modern wellness science — your personal companion for a healthier, more balanced life.</p>
+      <div class="hero-buttons">
+        <button class="btn-primary" onclick="document.getElementById('chatModal').classList.add('open')">Talk to VitaFlow ✦</button>
+        <a href="#features" class="btn-secondary">Explore Features</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-card">
+        <div class="card-icon icon-green">🌿</div>
+        <div class="card-title">Daily Wellness</div>
+        <div class="card-value">92%</div>
+        <div class="card-sub">Health score today</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:92%"></div></div>
+      </div>
+      <div class="hero-card">
+        <div class="card-icon icon-orange">💧</div>
+        <div class="card-title">Hydration</div>
+        <div class="card-value">1.8L</div>
+        <div class="card-sub">of 2.5L goal</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:72%"></div></div>
+      </div>
+      <div class="hero-card">
+        <div class="card-icon icon-purple">🧘</div>
+        <div class="card-title">Mindfulness</div>
+        <div class="card-value">18 min</div>
+        <div class="card-sub">Meditation streak: 7d</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:60%"></div></div>
+      </div>
+      <div class="hero-card">
+        <div class="card-icon icon-blue">😴</div>
+        <div class="card-title">Sleep</div>
+        <div class="card-value">7h 42m</div>
+        <div class="card-sub">Deep sleep: 2h 10m</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:85%"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEARCH -->
+  <div class="search-section fade-in">
+    <div class="search-box">
+      <span>🔍</span>
+      <input type="text" placeholder="Search remedies, symptoms, herbs, supplements…" id="searchInput" onkeypress="handleSearch(event)">
+      <button class="search-btn" onclick="handleSearchClick()">Search</button>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section class="section" id="features">
+    <div class="fade-in">
+      <div class="section-label">What We Offer</div>
+      <h2 class="section-title">Everything You Need for<br>Holistic Wellness</h2>
+      <p class="section-desc">From natural remedies to daily tracking — VitaFlow is your all-in-one wellness companion.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card fade-in">
+        <div class="card-icon icon-green" style="width:52px;height:52px;font-size:1.5rem;border-radius:16px;">🌱</div>
+        <h3>Natural Remedies</h3>
+        <p>A curated library of 500+ home remedies, herbs, and natural treatments backed by traditional wisdom and modern research.</p>
+        <span class="feature-tag">500+ Remedies</span>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="card-icon icon-orange" style="width:52px;height:52px;font-size:1.5rem;border-radius:16px;">📊</div>
+        <h3>Health Tracker</h3>
+        <p>Track your daily vitals, mood, sleep, hydration, and nutrition in one beautiful dashboard. See trends, spot patterns.</p>
+        <span class="feature-tag">Daily Insights</span>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="card-icon icon-blue" style="width:52px;height:52px;font-size:1.5rem;border-radius:16px;">🤖</div>
+        <h3>AI Wellness Guide</h3>
+        <p>Chat with our AI companion to get personalized wellness advice, remedy suggestions, and answers to health questions.</p>
+        <span class="feature-tag">Powered by AI</span>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="card-icon icon-purple" style="width:52px;height:52px;font-size:1.5rem;border-radius:16px;">🍵</div>
+        <h3>Herbal Encyclopedia</h3>
+        <p>Deep-dive into medicinal plants, their properties, preparation methods, and how to incorporate them into daily life.</p>
+        <span class="feature-tag">800+ Herbs</span>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="card-icon icon-green" style="width:52px;height:52px;font-size:1.5rem;border-radius:16px;">🧬</div>
+        <h3>Symptom Checker</h3>
+        <p>Describe your symptoms and get natural remedy suggestions, lifestyle tips, and guidance on when to see a doctor.</p>
+        <span class="feature-tag">Smart Analysis</span>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="card-icon icon-orange" style="width:52px;height:52px;font-size:1.5rem;border-radius:16px;">📅</div>
+        <h3>Wellness Plans</h3>
+        <p>Personalized 7, 14, and 30-day wellness programs tailored to your goals — weight, sleep, stress, energy, immunity.</p>
+        <span class="feature-tag">Personalized</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- REMEDIES -->
+  <section class="remedies-section" id="remedies">
+    <div class="remedies-inner">
+      <div class="fade-in">
+        <div class="section-label">Popular Remedies</div>
+        <h2 class="section-title" style="color:white">Time-Tested Natural Cures</h2>
+        <p class="section-desc">Explore remedies trusted for generations, now enhanced with science-backed guidance.</p>
+      </div>
+      <div class="remedies-grid">
+        <div class="remedy-card fade-in">
+          <span class="remedy-emoji">🍯</span>
+          <h4>Raw Honey & Ginger</h4>
+          <p>A powerful anti-inflammatory duo for sore throats, immunity, and digestive health.</p>
+          <div class="remedy-uses">
+            <span class="remedy-tag">Cold & Flu</span>
+            <span class="remedy-tag">Immunity</span>
+            <span class="remedy-tag">Digestion</span>
+          </div>
+        </div>
+        <div class="remedy-card fade-in">
+          <span class="remedy-emoji">🫚</span>
+          <h4>Turmeric Golden Milk</h4>
+          <p>Ancient Ayurvedic recipe — curcumin reduces inflammation and supports joint health.</p>
+          <div class="remedy-uses">
+            <span class="remedy-tag">Anti-inflammatory</span>
+            <span class="remedy-tag">Sleep</span>
+          </div>
+        </div>
+        <div class="remedy-card fade-in">
+          <span class="remedy-emoji">🌿</span>
+          <h4>Peppermint Tea</h4>
+          <p>Soothes headaches, eases digestive discomfort, and provides a calming, cooling effect.</p>
+          <div class="remedy-uses">
+            <span class="remedy-tag">Headache</span>
+            <span class="remedy-tag">Digestion</span>
+            <span class="remedy-tag">Stress</span>
+          </div>
+        </div>
+        <div class="remedy-card fade-in">
+          <span class="remedy-emoji">🧄</span>
+          <h4>Garlic Elixir</h4>
+          <p>Nature's antibiotic — allicin in garlic has powerful antimicrobial and immune-boosting properties.</p>
+          <div class="remedy-uses">
+            <span class="remedy-tag">Immunity</span>
+            <span class="remedy-tag">Heart Health</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRACKER -->
+  <section class="tracker-section" id="tracker">
+    <div class="fade-in">
+      <div class="section-label">Health Tracker</div>
+      <h2 class="section-title">Monitor What Matters Most</h2>
+      <p class="section-desc">Track your key wellness metrics in real time. Visualize progress, stay consistent, and celebrate wins.</p>
+      <button class="btn-primary" onclick="animateBars()">Update Today's Metrics</button>
+    </div>
+    <div class="tracker-visual fade-in">
+      <div class="tracker-header">
+        <div class="tracker-title">Today's Overview</div>
+        <div class="tracker-date" id="todayDate"></div>
+      </div>
+      <div id="metricsContainer">
+        <div class="metric-row">
+          <div class="metric-dot" style="background:#7a9e87"></div>
+          <div class="metric-name">Hydration</div>
+          <div class="metric-bar-wrap"><div class="metric-bar" style="width:72%;background:linear-gradient(90deg,#7a9e87,#a8c5b0)"></div></div>
+          <div class="metric-val">72%</div>
+        </div>
+        <div class="metric-row">
+          <div class="metric-dot" style="background:#c97c5d"></div>
+          <div class="metric-name">Nutrition</div>
+          <div class="metric-bar-wrap"><div class="metric-bar" style="width:85%;background:linear-gradient(90deg,#c97c5d,#e0a882)"></div></div>
+          <div class="metric-val">85%</div>
+        </div>
+        <div class="metric-row">
+          <div class="metric-dot" style="background:#9664c8"></div>
+          <div class="metric-name">Mindfulness</div>
+          <div class="metric-bar-wrap"><div class="metric-bar" style="width:60%;background:linear-gradient(90deg,#9664c8,#b898e0)"></div></div>
+          <div class="metric-val">60%</div>
+        </div>
+        <div class="metric-row">
+          <div class="metric-dot" style="background:#5a9bc4"></div>
+          <div class="metric-name">Sleep Quality</div>
+          <div class="metric-bar-wrap"><div class="metric-bar" style="width:88%;background:linear-gradient(90deg,#5a9bc4,#7ab8d8)"></div></div>
+          <div class="metric-val">88%</div>
+        </div>
+        <div class="metric-row">
+          <div class="metric-dot" style="background:#c4a55a"></div>
+          <div class="metric-name">Activity</div>
+          <div class="metric-bar-wrap"><div class="metric-bar" style="width:45%;background:linear-gradient(90deg,#c4a55a,#d8c07a)"></div></div>
+          <div class="metric-val">45%</div>
+        </div>
+        <div class="metric-row">
+          <div class="metric-dot" style="background:#5ac47a"></div>
+          <div class="metric-name">Mood</div>
+          <div class="metric-bar-wrap"><div class="metric-bar" style="width:91%;background:linear-gradient(90deg,#5ac47a,#7ad898)"></div></div>
+          <div class="metric-val">91%</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="testimonials" id="testimonials">
+    <div class="testimonials-inner">
+      <div class="fade-in" style="text-align:center; margin-bottom: 48px;">
+        <div class="section-label">What People Say</div>
+        <h2 class="section-title">Thousands of Happy, Healthier Lives</h2>
+      </div>
+      <div class="testimonials-grid">
+        <div class="testimonial-card fade-in">
+          <div class="stars">★★★★★</div>
+          <div class="testimonial-text">"VitaFlow completely changed how I approach my health. The remedy suggestions are spot-on, and the tracker keeps me accountable every day."</div>
+          <div class="testimonial-author">
+            <div class="author-avatar">P</div>
+            <div>
+              <div class="author-name">Priya Sharma</div>
+              <div class="author-role">Yoga Instructor, Bangalore</div>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card fade-in">
+          <div class="stars">★★★★★</div>
+          <div class="testimonial-text">"I love that it combines traditional remedies with science. The AI guide answered my questions better than I expected — felt like talking to a real wellness expert."</div>
+          <div class="testimonial-author">
+            <div class="author-avatar">R</div>
+            <div>
+              <div class="author-name">Ravi Menon</div>
+              <div class="author-role">Software Engineer, Hyderabad</div>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card fade-in">
+          <div class="stars">★★★★★</div>
+          <div class="testimonial-text">"After just two weeks of using the wellness plan feature, my sleep improved drastically and my energy levels are through the roof. Highly recommend!"</div>
+          <div class="testimonial-author">
+            <div class="author-avatar">A</div>
+            <div>
+              <div class="author-name">Anjali Patel</div>
+              <div class="author-role">Nutritionist, Mumbai</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="cta-box fade-in">
+      <div class="section-label">Start Today</div>
+      <h2>Your Best Health is One Step Away</h2>
+      <p>Join 50,000+ people already living better with VitaFlow. Free forever, no credit card needed.</p>
+      <div class="cta-buttons">
+        <button class="btn-white" onclick="document.getElementById('chatModal').classList.add('open')">Start for Free</button>
+        <button class="btn-outline-white">View All Features</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Vita<span>Flow</span></div>
+  <ul class="footer-links">
+    <li><a href="#">About</a></li>
+    <li><a href="#">Privacy</a></li>
+    <li><a href="#">Terms</a></li>
+    <li><a href="#">Contact</a></li>
+  </ul>
+  <div class="footer-copy">© 2026 VitaFlow. Made with 🌿</div>
+</footer>
+
+<!-- FAB -->
+<button class="chat-fab" onclick="document.getElementById('chatModal').classList.add('open')" title="Chat with VitaFlow AI">🌿</button>
+
+<!-- CHAT MODAL -->
+<div class="modal-overlay" id="chatModal" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🌿 VitaFlow AI Guide</h3>
+      <button class="modal-close" onclick="document.getElementById('chatModal').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body" id="chatBody">
+      <div class="chat-bubble bubble-bot">Hello! 👋 I'm your VitaFlow wellness companion. Ask me about natural remedies, symptoms, herbs, or anything wellness-related!</div>
+      <div class="chat-bubble bubble-bot">Try asking: <em>"What's good for a sore throat?"</em> or <em>"How can I sleep better?"</em></div>
+    </div>
+    <div class="modal-input">
+      <input type="text" placeholder="Ask about remedies, symptoms…" id="chatInput" onkeypress="handleChat(event)">
+      <button class="modal-send" onclick="sendChat()">➤</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Set today's date
+  const d = new Date();
+  document.getElementById('todayDate').textContent = d.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+
+  // Intersection observer for fade-in
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // Search
+  function handleSearch(e) { if (e.key === 'Enter') handleSearchClick(); }
+  function handleSearchClick() {
+    const q = document.getElementById('searchInput').value.trim();
+    if (!q) return;
+    document.getElementById('chatModal').classList.add('open');
+    document.getElementById('chatInput').value = q;
+    document.getElementById('searchInput').value = '';
+    sendChat();
+  }
+
+  // Animate metric bars
+  function animateBars() {
+    const bars = document.querySelectorAll('.metric-bar');
+    const vals = document.querySelectorAll('.metric-val');
+    const newValues = [Math.random()*30+60, Math.random()*20+70, Math.random()*40+50, Math.random()*15+75, Math.random()*40+40, Math.random()*15+80];
+    bars.forEach((bar, i) => {
+      const v = Math.round(newValues[i]);
+      bar.style.width = v + '%';
+      vals[i].textContent = v + '%';
+    });
+  }
+
+  // AI Chat
+  const remedyMap = {
+    'sore throat': "🍯 **Honey & Ginger Tea** — Mix 1 tsp raw honey + fresh ginger in warm water. Gargle with warm salt water twice daily. Turmeric milk at bedtime also helps soothe inflammation.",
+    'headache': "🌿 **Peppermint Oil** — Apply diluted peppermint oil to temples. Drink peppermint tea. Stay hydrated and try a cold/warm compress. Lavender aromatherapy can also relieve tension headaches.",
+    'sleep': "😴 **Better Sleep Tips** — Try chamomile or valerian root tea 30 mins before bed. Keep a consistent schedule, avoid screens 1hr before sleep, and try a magnesium supplement.",
+    'cold': "🧄 **Cold & Flu Remedies** — Raw garlic (1–2 cloves daily), elderberry syrup, vitamin C, zinc lozenges, and lots of warm fluids with ginger and lemon.",
+    'stress': "🧘 **Stress Relief** — Ashwagandha adaptogen, holy basil tea, magnesium, daily 10-min meditation, and box breathing (inhale 4s, hold 4s, exhale 4s).",
+    'digestion': "🫚 **Digestive Health** — Ginger tea after meals, fennel seeds, probiotics (yogurt/kefir), peppermint oil capsules, and warm lemon water in the morning.",
+    'immunity': "🌟 **Immunity Boost** — Turmeric + black pepper, elderberry, vitamin D & C, zinc, echinacea tea, and regular moderate exercise.",
+    'energy': "⚡ **Natural Energy** — Ashwagandha, B vitamins, iron-rich foods, green tea (L-theanine + caffeine), hydration, and 20-min sunlight exposure daily.",
+  };
+
+  function getBotReply(msg) {
+    const lower = msg.toLowerCase();
+    for (const [key, val] of Object.entries(remedyMap)) {
+      if (lower.includes(key)) return val;
+    }
+    if (lower.includes('hello') || lower.includes('hi')) return "Hello! 🌿 Great to meet you. What wellness topic can I help you with today?";
+    if (lower.includes('thank')) return "You're welcome! 💚 Remember: small, consistent habits create lasting health. Feel free to ask anything else!";
+    return `Thanks for your question about "${msg}". For personalized wellness advice, I recommend exploring our remedy library or speaking with a qualified healthcare practitioner. I can help with: cold & flu, sleep, stress, digestion, immunity, energy, headaches, and more!`;
+  }
+
+  function sendChat() {
+    const input = document.getElementById('chatInput');
+    const body = document.getElementById('chatBody');
+    const msg = input.value.trim();
+    if (!msg) return;
+
+    // User bubble
+    const userBubble = document.createElement('div');
+    userBubble.className = 'chat-bubble bubble-user';
+    userBubble.textContent = msg;
+    body.appendChild(userBubble);
+    input.value = '';
+    body.scrollTop = body.scrollHeight;
+
+    // Typing indicator
+    const typing = document.createElement('div');
+    typing.className = 'chat-bubble bubble-bot';
+    typing.innerHTML = '<em style="color:#aaa">VitaFlow is thinking…</em>';
+    body.appendChild(typing);
+    body.scrollTop = body.scrollHeight;
+
+    setTimeout(() => {
+      typing.innerHTML = getBotReply(msg).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      body.scrollTop = body.scrollHeight;
+    }, 800);
+  }
+
+  function handleChat(e) { if (e.key === 'Enter') sendChat(); }
+
+  function closeModalOutside(e) {
+    if (e.target.id === 'chatModal') document.getElementById('chatModal').classList.remove('open');
+  }
+</script>
+</body>
+</html>
